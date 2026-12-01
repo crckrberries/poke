@@ -34,7 +34,7 @@ impl RegisteredUsers {
             .is_some_and(|t| Some(t) == auth.token.as_ref())
     }
 
-    fn path() -> PathBuf {
+    pub fn path() -> PathBuf {
         let config_dir: PathBuf = dirs::config_dir().unwrap().join("poke-server");
         config_dir.join("registered_users.toml")
     }
@@ -53,7 +53,7 @@ impl RegisteredUsers {
     pub fn write_to_disk(&self) -> Result<(), Error> {
         create_dir_all(Self::path().parent().unwrap())?;
         let mut file = OpenOptions::new()
-            .truncate(false)
+            .truncate(true)
             .create(true)
             .read(true)
             .write(true)

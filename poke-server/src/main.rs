@@ -127,6 +127,13 @@ fn handle_packet(thread_state: &Arc<ServerState>, client: &mut Client, packet: C
                     .unwrap();
             }
         },
+
+        ClientPacket::Deregister => {
+            let registered = &mut thread_state.registered.lock().unwrap();
+            registered.users.remove(&client.username);
+            registered.write_to_disk().unwrap();
+            client.stream.shutdown(std::net::Shutdown::Both).unwrap();
+        }
     }
 }
 

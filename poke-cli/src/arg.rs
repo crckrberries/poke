@@ -24,6 +24,9 @@ pub enum Commands {
 
     /// Register an account on the server
     Register,
+
+    /// Delete your account
+    Deregister,
 }
 
 #[derive(Debug, Args, Clone)]

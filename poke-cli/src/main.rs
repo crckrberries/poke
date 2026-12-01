@@ -1,6 +1,7 @@
 use std::{
     env,
     error::Error,
+    fs::remove_file,
     io::{BufRead, BufReader, Write, stdin},
     net::TcpStream,
 };
@@ -54,11 +55,23 @@ fn main() -> Result<(), Box<dyn Error>> {
     let outgoing_packet = match cli.command {
         arg::Commands::Send { args } => &ClientPacket::Message(args.recipients, args.message),
         arg::Commands::List => &ClientPacket::Query(Query::ListClients),
+        arg::Commands::Deregister => {
+            println!(
+                "This will delete your account on the server, and you will have to register again. Press [ENTER] to continue."
+            );
+            stdin().read_line(&mut String::new())?;
+            &ClientPacket::Deregister
+        }
         arg::Commands::Register => return Ok(()),
     };
 
     stream.write_all(&postcard::to_allocvec_cobs(outgoing_packet)?)?;
     stream.flush()?;
+
+    if let ClientPacket::Deregister = outgoing_packet {
+        remove_file(Credentials::path())?;
+        return Ok(());
+    }
 
     if let ClientPacket::Query(_) = outgoing_packet {
         let res: QueryResponse =

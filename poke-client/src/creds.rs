@@ -32,7 +32,7 @@ pub enum Error {
 }
 
 impl Credentials {
-    fn path() -> PathBuf {
+    pub fn path() -> PathBuf {
         let config_dir: PathBuf = dirs::config_dir().unwrap().join("poke");
         config_dir.join("creds.toml")
     }
@@ -51,7 +51,7 @@ impl Credentials {
     pub fn write_to_disk(&self) -> Result<(), Error> {
         create_dir_all(Self::path().parent().unwrap())?;
         let mut file = OpenOptions::new()
-            .truncate(false)
+            .truncate(true)
             .create(true)
             .read(true)
             .write(true)

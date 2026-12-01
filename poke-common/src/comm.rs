@@ -5,6 +5,7 @@ use crate::message::{Message, Recipients};
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum ClientPacket {
     Message(Recipients, String),
+    Deregister,
     Query(Query),
 }
 
