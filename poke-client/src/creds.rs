@@ -85,7 +85,7 @@ pub fn authenticate(
 ) -> Result<(), AuthenticateError> {
     loop {
         stream.write_all(&postcard::to_allocvec_cobs(&Auth {
-            user: config.username.clone(),
+            username: config.username.clone(),
             token: config.token.clone(),
             intent,
         })?)?;

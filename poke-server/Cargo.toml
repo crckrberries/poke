@@ -9,5 +9,8 @@ poke-common = { path = "../poke-common" }
 postcard = { version = "1.2.0", features = ["alloc"] }
 serde = { version = "1.0.229", features = ["derive"] }
 thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread"] }
 toml = "1.2.3"
+ureq = { version = "3.5.2", features = ["json"] }
 uuid = { version = "1.29.3", features = ["v4"] }
+yup-oauth2 = "12.1.2"

@@ -23,7 +23,7 @@ mod arg;
 fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
 
-    let host = Config::read_from_disk()?.map(|c| c.server).flatten();
+    let host = Config::read_from_disk()?.and_then(|c| c.server);
 
     let mut stream = TcpStream::connect(format!(
         "{}:61601",
@@ -46,7 +46,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     });
 
     if let Err(AuthenticateError::InvalidCredentials) =
-        creds::authenticate(creds, &mut stream, Intent::Cli)
+        creds::authenticate(creds, &mut stream, Intent::Send)
     {
         eprintln!("invalid credentials; contact the server owner for help");
         return Ok(());

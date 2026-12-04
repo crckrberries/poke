@@ -24,15 +24,15 @@ pub enum BroadcastError {
 }
 
 pub fn broadcast_to<T: Serialize>(
-    usernames: Vec<String>,
+    recipients: &[String],
     clients: &mut Vec<Client>,
     content: T,
 ) -> Result<(), BroadcastError> {
     let buf = &postcard::to_allocvec_cobs(&content)?;
 
     clients.retain_mut(|c| {
-        !usernames.contains(&c.username)
-            || (usernames.contains(&c.username) && c.stream.write(buf).is_ok())
+        !recipients.contains(&c.username)
+            || (recipients.contains(&c.username) && c.stream.write(buf).is_ok())
     });
     Ok(())
 }

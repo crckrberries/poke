@@ -6,6 +6,7 @@ use crate::message::{Message, Recipients};
 pub enum ClientPacket {
     Message(Recipients, String),
     Deregister,
+    FcmFid(String),
     Query(Query),
 }
 

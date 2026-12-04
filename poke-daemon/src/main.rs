@@ -17,7 +17,7 @@ use poke_common::message::Message;
 use poke_common::{auth::Intent, comm::ServerPacket};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let host = Config::read_from_disk()?.map(|c| c.server).flatten();
+    let host = Config::read_from_disk()?.and_then(|c| c.server);
 
     let maybe_creds = Credentials::read_from_disk()?;
 
@@ -36,7 +36,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("connected to server");
 
             if let Err(AuthenticateError::InvalidCredentials) =
-                creds::authenticate(creds.clone(), &mut stream, Intent::Daemon)
+                creds::authenticate(creds.clone(), &mut stream, Intent::ReceiveBroadcast)
             {
                 eprintln!("invalid credentials; contact the server owner for help");
                 return Ok(());
@@ -80,6 +80,8 @@ fn display_notification(msg: &Message) {
     Command::new("osascript")
         .args(["-e", script, "--", &msg.sender, &msg.content])
         .spawn()
+        .unwrap()
+        .wait()
         .unwrap();
 }
 
