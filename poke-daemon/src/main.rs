@@ -10,14 +10,21 @@ use std::{
 use notify_rust::Notification;
 use poke_client::creds::Credentials;
 use poke_client::{
-    config::Config,
+    config::ClientConfig,
     creds::{self, AuthenticateError},
 };
-use poke_common::message::Message;
 use poke_common::{auth::Intent, comm::ServerPacket};
+use poke_common::{config::Config, message::Message};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let host = Config::read_from_disk()?.and_then(|c| c.server);
+fn main() {
+    if let Err(e) = run() {
+        eprintln!("{e}");
+        std::process::exit(1)
+    }
+}
+
+fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let host = ClientConfig::read_from_disk()?.and_then(|c| c.server);
 
     let maybe_creds = Credentials::read_from_disk()?;
 

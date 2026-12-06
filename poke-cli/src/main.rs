@@ -8,22 +8,30 @@ use std::{
 
 use clap::Parser;
 use poke_client::{
-    config::Config,
+    config::ClientConfig,
     creds::{self, AuthenticateError, Credentials},
 };
 use poke_common::{
     auth::Intent,
     comm::{ClientPacket, Query, QueryResponse},
+    config::Config,
 };
 
 use crate::arg::Cli;
 
 mod arg;
 
-fn main() -> Result<(), Box<dyn Error>> {
+fn main() {
+    if let Err(e) = run() {
+        eprintln!("{e}");
+        std::process::exit(1)
+    }
+}
+
+fn run() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
 
-    let host = Config::read_from_disk()?.and_then(|c| c.server);
+    let host = ClientConfig::read_from_disk()?.and_then(|c| c.server);
 
     let mut stream = TcpStream::connect(format!(
         "{}:61601",

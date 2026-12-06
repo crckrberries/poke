@@ -1,11 +1,6 @@
-use std::{
-    collections::HashMap,
-    fs::{OpenOptions, create_dir_all},
-    io::{Read, Write},
-    path::PathBuf,
-};
+use std::{collections::HashMap, path::PathBuf};
 
-use poke_common::auth::Auth;
+use poke_common::{auth::Auth, config::Config};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -32,6 +27,13 @@ pub struct UserRegistry {
     pub users: HashMap<String, User>,
 }
 
+impl Config for UserRegistry {
+    fn path() -> PathBuf {
+        let config_dir: PathBuf = dirs::config_dir().unwrap().join("poke-server");
+        config_dir.join("registered_users.toml")
+    }
+}
+
 impl UserRegistry {
     pub fn new() -> Self {
         Self {
@@ -47,35 +49,5 @@ impl UserRegistry {
         self.users
             .get(&auth.username)
             .is_some_and(|u| Some(&u.token) == auth.token.as_ref())
-    }
-
-    pub fn path() -> PathBuf {
-        let config_dir: PathBuf = dirs::config_dir().unwrap().join("poke-server");
-        config_dir.join("registered_users.toml")
-    }
-
-    pub fn read_from_disk() -> Result<Option<Self>, Error> {
-        let Ok(mut file) = OpenOptions::new().read(true).open(Self::path()) else {
-            return Ok(None);
-        };
-
-        let mut file_contents = String::new();
-        file.read_to_string(&mut file_contents)?;
-
-        Ok(Some(toml::from_str::<Self>(&file_contents)?))
-    }
-
-    pub fn write_to_disk(&self) -> Result<(), Error> {
-        create_dir_all(Self::path().parent().unwrap())?;
-        let mut file = OpenOptions::new()
-            .truncate(true)
-            .create(true)
-            .read(true)
-            .write(true)
-            .open(Self::path())?;
-
-        file.write_all(toml::to_string_pretty(self)?.as_bytes())?;
-
-        Ok(())
     }
 }

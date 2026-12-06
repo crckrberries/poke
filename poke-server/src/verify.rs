@@ -1,3 +1,4 @@
+use poke_common::config::{Config, ConfigError};
 use std::{
     io::{BufRead, BufReader, Write},
     mem::MaybeUninit,
@@ -14,6 +15,9 @@ use crate::user::{User, UserRegistry};
 pub enum Error {
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),
+
+    #[error("config error: {0}")]
+    Config(#[from] ConfigError),
 
     #[error("user registry error: {0}")]
     Registry(#[from] crate::user::Error),
@@ -52,10 +56,14 @@ pub fn verify(
                     fid: None,
                 },
             );
-            users.write_to_disk()?;
+
+            users.write_tmp()?;
+
             stream.write_all(&postcard::to_allocvec_cobs(&AuthResponse::Registered(
                 token,
             ))?)?;
+
+            users.move_tmp()?;
         } else {
             stream.write_all(&postcard::to_allocvec_cobs(
                 &AuthResponse::InvalidCredentials,
