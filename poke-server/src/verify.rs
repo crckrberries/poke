@@ -13,16 +13,16 @@ use crate::user::{User, UserRegistry};
 
 #[derive(Debug, Error)]
 pub enum Error {
-    #[error("io error: {0}")]
+    #[error("io error while verifying")]
     Io(#[from] std::io::Error),
 
-    #[error("config error: {0}")]
+    #[error("config error while verifying")]
     Config(#[from] ConfigError),
 
-    #[error("user registry error: {0}")]
+    #[error("user registry error")]
     Registry(#[from] crate::user::Error),
 
-    #[error("couldn't deserialize auth packet: {0}")]
+    #[error("couldn't deserialize auth packet")]
     Deserialize(#[from] postcard::Error),
 
     #[error("connection dropped while authenticating")]

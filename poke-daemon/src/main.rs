@@ -13,12 +13,18 @@ use poke_client::{
     config::ClientConfig,
     creds::{self, AuthenticateError},
 };
-use poke_common::{auth::Intent, comm::ServerPacket};
+use poke_common::{auth::Intent, comm::ServerPacket, error::walk_err};
 use poke_common::{config::Config, message::Message};
 
 fn main() {
     if let Err(e) = run() {
-        eprintln!("{e}");
+        walk_err(&*e, true, |e, first| {
+            if first {
+                eprintln!("{e}")
+            } else {
+                eprintln!("from: {e}")
+            }
+        });
         std::process::exit(1)
     }
 }

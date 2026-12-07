@@ -19,13 +19,13 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum ConfigError {
-    #[error("io error: {0}")]
+    #[error("io error while reading/writing config")]
     Io(#[from] std::io::Error),
 
-    #[error("couldn't deserialize file: {0}")]
+    #[error("couldn't deserialize file")]
     FileDeserialize(#[from] toml::de::Error),
 
-    #[error("couldn't serialize config: {0}")]
+    #[error("couldn't serialize config")]
     ConfigSerialize(#[from] toml::ser::Error),
 }
 

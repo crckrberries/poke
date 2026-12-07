@@ -19,7 +19,7 @@ impl Clone for Client {
 
 #[derive(Debug, Error)]
 pub enum BroadcastError {
-    #[error("couldn't serialize: {0}")]
+    #[error("couldn't serialize broadcast")]
     SerializationError(#[from] postcard::Error),
 }
 

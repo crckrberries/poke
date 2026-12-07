@@ -6,13 +6,13 @@ use yup_oauth2::{
 
 #[derive(Debug, Error)]
 pub enum Error {
-    #[error("io error: {0}")]
+    #[error("io error while authenticating with fcm")]
     Io(#[from] std::io::Error),
 
-    #[error("oauth error: {0}")]
+    #[error("oauth error while authenticating with fcm")]
     Oauth(#[from] yup_oauth2::Error),
 
-    #[error("couldn't retrieve token")]
+    #[error("couldn't retrieve fcm token")]
     TokenGet,
 }
 

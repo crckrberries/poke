@@ -15,6 +15,7 @@ use poke_common::{
     auth::Intent,
     comm::{ClientPacket, Query, QueryResponse},
     config::Config,
+    error::walk_err,
 };
 
 use crate::arg::Cli;
@@ -23,7 +24,13 @@ mod arg;
 
 fn main() {
     if let Err(e) = run() {
-        eprintln!("{e}");
+        walk_err(&*e, true, |e, first| {
+            if first {
+                eprintln!("{e}")
+            } else {
+                eprintln!("from: {e}")
+            }
+        });
         std::process::exit(1)
     }
 }

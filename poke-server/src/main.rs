@@ -11,6 +11,7 @@ use poke_common::{
     auth::Intent,
     comm::{ClientPacket, QueryResponse, ServerPacket},
     config::Config,
+    error::walk_err,
     message::Message,
 };
 
@@ -39,7 +40,13 @@ struct ServerState {
 
 fn main() {
     if let Err(e) = run() {
-        eprintln!("{e}");
+        walk_err(&*e, true, |e, first| {
+            if first {
+                eprintln!("{e}")
+            } else {
+                eprintln!("from: {e}")
+            }
+        });
         std::process::exit(1)
     }
 }
@@ -72,7 +79,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     thread::spawn(move || {
         if let Err(e) = heartbeat(heartbeat_server_state) {
-            eprintln!("{e}");
+	        walk_err(&*e, true, |e, first| {
+	            if first {
+	                eprintln!("{e}")
+	            } else {
+	                eprintln!("from: {e}")
+	            }
+	        });
         };
     });
 
@@ -112,7 +125,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 
                 Ok(())
             })() {
-                eprintln!("{e}");
+		        walk_err(&*e, true, |e, first| {
+		            if first {
+		                eprintln!("{e}")
+		            } else {
+		                eprintln!("from: {e}")
+		            }
+		        });
             }
         });
     }

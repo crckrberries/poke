@@ -25,13 +25,13 @@ impl Config for Credentials {
 
 #[derive(Debug, Error)]
 pub enum AuthenticateError {
-    #[error("io error: {0}")]
+    #[error("io error while authenticating")]
     IoError(#[from] std::io::Error),
 
-    #[error("couldn't serialize: {0}")]
+    #[error("serialization error while authenticating")]
     SerializationError(#[from] postcard::Error),
 
-    #[error("config write error: {0}")]
+    #[error("config write error while authenticating")]
     ConfigWriteError(#[from] ConfigError),
 
     #[error("invalid credentials")]

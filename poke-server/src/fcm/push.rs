@@ -6,16 +6,16 @@ use crate::fcm::info::FcmState;
 
 #[derive(Debug, Error)]
 pub enum Error {
-    #[error("token acquisition error: {0}")]
+    #[error("token acquisition error")]
     Auth(#[from] crate::fcm::auth::Error),
 
-    #[error("ureq error: {0}")]
+    #[error("ureq error")]
     Ureq(#[from] ureq::Error),
 
-    #[error("http status code {0}: {1}")]
+    #[error("http unsuccessful status code {0}")]
     UnsuccessfulRequest(StatusCode, String),
 
-    #[error("presumed stale token, error: {0}")]
+    #[error("presumed stale token")]
     StaleToken(StatusCode, String),
 }
 

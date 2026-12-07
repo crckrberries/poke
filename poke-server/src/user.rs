@@ -6,13 +6,13 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum Error {
-    #[error("io error: {0}")]
+    #[error("io error while reading/writing registry")]
     Io(#[from] std::io::Error),
 
-    #[error("couldn't serialize user registry: {0}")]
+    #[error("couldn't serialize user registry")]
     Serialize(#[from] toml::ser::Error),
 
-    #[error("couldn't deserialize user registry: {0}")]
+    #[error("couldn't deserialize user registry")]
     Deserialize(#[from] toml::de::Error),
 }
 
